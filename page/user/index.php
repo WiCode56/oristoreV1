@@ -1,4 +1,7 @@
-<!DOCTYPE html>
+<?php
+require_once __DIR__ . '/../../config/security.php';
+oristore_require_roles(['user']);
+?><!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -24,20 +27,6 @@
 </head>
 <body id="beranda" >
 
-<?php 
-	session_start();
- 
-	// cek apakah yang mengakses halaman ini sudah login
-    if($_SESSION['role']==""){
-		header("location:../../login?auth=0");
-	}
-
-   
-    if(!$_SESSION['auth']) {
-        header('location:../../login?auth=forbidden');
-    }
- 
-?>
     
         <?php
         include "template/navbar.php";
@@ -51,34 +40,34 @@
             error_reporting(E_ALL ^ (E_NOTICE | E_WARNING)); 
             switch ($queries['halaman'])
             {
-            case 'produk';
+            case 'produk':
                 
                 include 'template/produk.php';
                 break;
-            case 'transaksi';
+            case 'transaksi':
             
                 include 'template/transaksi.php';
                 break;
-            case 'profile';
+            case 'profile':
             
                 include 'template/profile.php';
                 break;
-            case 'riwayat';
+            case 'riwayat':
             
                 include 'template/riwayattransaksi.php';
                 break;
 
-            case '404';
+            case '404':
 
                 include 'template/page404.php';
                 break;
-            case '404produk';
+            case '404produk':
 
                 include 'template/page404produk.php';
                 break;
 
             default:
-            case 'home';
+            case 'home':
                 include 'template/home.php';
                 break;
             }

@@ -1,7 +1,7 @@
 <main>
 <div class="container-fluid px-4 " style="margin-top:75px;">
                         <h1 class="mt-4 mb-2 fw-bold">Dashboard</h1>
-                        <h2 class="mt-2 mb-5 text-success">Selamat Datang <b><?php echo $_SESSION['username']; ?></b> Di Halaman SA Admin</h2>
+                        <h2 class="mt-2 mb-5 text-success">Selamat Datang <b><?php echo oristore_escape($_SESSION['username'] ?? ''); ?></b> Di Halaman SA Admin</h2>
                         <div class="row">
                             <div class="col-xl-3 col-md-6">
                                 <div class="card bg-primary text-white mb-4">
@@ -75,11 +75,11 @@
                                                     ?>
                                                     <tr>
                                                         <td class="text-center" ><?= $no++ ?></td>
-                                                        <td><?= $data['namaproduct']; ?></td>
-                                                        <td><?= $data['merk']; ?></td>
-                                                        <td><?= $data['kategori']; ?></td>
-                                                        <td><?= $data['stok']; ?></td>
-                                                        <td><?= $data['harga']; ?></td>
+                                                        <td><?= oristore_escape($data['namaproduct']); ?></td>
+                                                        <td><?= oristore_escape($data['merk']); ?></td>
+                                                        <td><?= oristore_escape($data['kategori']); ?></td>
+                                                        <td><?= oristore_escape($data['stok']); ?></td>
+                                                        <td><?= oristore_escape($data['harga']); ?></td>
                                                         
                                                        
 
@@ -120,11 +120,11 @@
                                                     ?>
                                                     <tr>
                                                         <td class="text-center" ><?= $no++ ?></td>
-                                                        <td><?= $data['nama']; ?></td>
-                                                        <td><?= $data['email']; ?></td>
-                                                        <td><?= $data['alamat']; ?></td>
-                                                        <td><?= $data['notelp']; ?></td>
-                                                        <td><?= $data['gender']; ?></td>
+                                                        <td><?= oristore_escape($data['nama']); ?></td>
+                                                        <td><?= oristore_escape($data['email']); ?></td>
+                                                        <td><?= oristore_escape($data['alamat']); ?></td>
+                                                        <td><?= oristore_escape($data['notelp']); ?></td>
+                                                        <td><?= oristore_escape($data['gender']); ?></td>
                                                        
                                                     <?php endwhile; ?> 
                                                     </tr>
@@ -161,11 +161,11 @@
                                                     ?>
                                                     <tr>
                                                         <td class="text-center" ><?= $no++ ?></td>
-                                                        <td><?= $data['nama']; ?></td>
-                                                        <td><?= $data['email']; ?></td>
-                                                        <td><?= $data['alamat']; ?></td>
-                                                        <td><?= $data['notelp']; ?></td>
-                                                        <td><?= $data['gender']; ?></td>
+                                                        <td><?= oristore_escape($data['nama']); ?></td>
+                                                        <td><?= oristore_escape($data['email']); ?></td>
+                                                        <td><?= oristore_escape($data['alamat']); ?></td>
+                                                        <td><?= oristore_escape($data['notelp']); ?></td>
+                                                        <td><?= oristore_escape($data['gender']); ?></td>
                                             
                                                     <?php endwhile; ?> 
                                                     </tr>

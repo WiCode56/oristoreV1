@@ -24,14 +24,14 @@
                 <div class="container-fluid">
                     <ul class="navbar-nav ms-auto ">
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle me-3 ms-2" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-user fa-fw"></i> <strong><?php echo $_SESSION['username']; ?></strong> </a>
+                            <a class="nav-link dropdown-toggle me-3 ms-2" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-user fa-fw"></i> <strong><?php echo oristore_escape($_SESSION['username'] ?? ''); ?></strong> </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                                 <li><a class="dropdown-item" href="index?halaman=404"><i class="fa-solid fa-user me-2"></i>Profile</a></li>
                                 <li><a class="dropdown-item" href="index?halaman=404"><i class="fa-solid fa-cart-shopping me-2"></i>Riwayat Transaksi</a></li>
                                 <li>
                                     <hr class="dropdown-divider"/>
                                 </li>
-                                <li><a class="dropdown-item" href="setting/logout"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Logout</a></li>
+                                <li><form action="setting/logout.php" method="post"><?= oristore_csrf_input() ?><button class="dropdown-item" type="submit"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Logout</button></form></li>
                             </ul>
                         </li>
                     </ul>

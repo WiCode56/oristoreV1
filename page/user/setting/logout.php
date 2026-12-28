@@ -1,10 +1,12 @@
-<?php 
-// mengaktifkan session php
-session_start();
- 
-// menghapus semua session
+﻿<?php
+require_once __DIR__ . '/../../../config/security.php';
+oristore_require_roles(['user']);
+oristore_require_post_csrf();
+$_SESSION = [];
+if (ini_get('session.use_cookies')) {
+    $params = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+}
 session_destroy();
- 
-// mengalihkan halaman ke halaman login
-header("location:../../../index");
-?>
+header('Location: ../../../login');
+exit;

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/config/security.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,6 +33,7 @@
         <div class="row h-100 justify-content-center align-items-center">
             <div class="col-md-6">
                 <form action="config/cekregister.php" method="post">
+<?= oristore_csrf_input() ?>
                     <div class="border border-2 shadow-lg p-4 rounded">
                         <a href="index"><i class="fa fa-long-arrow-left" aria-hidden="true"> Back Home</i></a>
                         <div class="container mb-5 d-inline">
