@@ -1,4 +1,7 @@
-<!DOCTYPE html>
+<?php
+require_once __DIR__ . '/../../config/security.php';
+oristore_require_roles(['admin', 'superadmin']);
+?><!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -66,20 +69,6 @@
 
 <body onload=display_ct();>
 
-    <?php
-    session_start();
-
-    // cek apakah yang mengakses halaman ini sudah login
-    if ($_SESSION['role'] == "") {
-        header("location:../../login?auth=0");
-    }
-
-
-    if (!$_SESSION['auth']) {
-        header('location:../../login?auth=forbidden');
-    }
-
-    ?>
 
     <?php
     include "template/navbar.php";
@@ -94,30 +83,30 @@
             parse_str($_SERVER['QUERY_STRING'], $queries);
             error_reporting(E_ALL ^ (E_NOTICE | E_WARNING));
             switch ($queries['halaman']) {
-                case 'dataadmin';
+                case 'dataadmin':
 
                     include 'template/dataadmin.php';
                     break;
-                case 'dataproduk';
+                case 'dataproduk':
 
                     include 'template/dataproduk.php';
                     break;
 
-                case 'datauser';
+                case 'datauser':
 
                     include 'template/datauser.php';
                     break;
-                case 'profile';
+                case 'profile':
 
                     include 'template/profile.php';
                     break;
-                case '404';
+                case '404':
 
                     include 'template/page404.php';
                     break;
 
                 default:
-                case 'dashboard';
+                case 'dashboard':
                     include 'template/dashboard.php';
                     break;
             }

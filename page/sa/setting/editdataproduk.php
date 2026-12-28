@@ -1,49 +1,34 @@
 <?php
-if (isset($_POST['edit'])) {
-    include "../../../config/koneksi.php";
-
-    $sql = mysqli_query($koneksi, "SELECT * FROM produk WHERE id_produk ='$_POST[id_produk]'");
-    $data =  mysqli_fetch_array($sql);
-
-    // Periksa apakah ada input gambar yang dikirimkan melalui form
-    if (isset($_FILES['gambar'])) {
-        $namafoto = $_FILES['gambar']['name'];
-        $lokasifoto = $_FILES['gambar']['tmp_name'];
-        $direktori_tujuan = "C:/xampp/htdocs/oristore/produk/";
-
-        // Jika foto diubah
-        if (!empty($lokasifoto)) {
-            // Check if the uploaded file is an image
-            $allowed_extensions = array('jpg', 'jpeg', 'png', 'gif');
-            $file_extension = strtolower(pathinfo($namafoto, PATHINFO_EXTENSION));
-
-            if (in_array($file_extension, $allowed_extensions)) {
-                // Pindahkan file ke direktori tujuan baru
-                if (move_uploaded_file($lokasifoto, $direktori_tujuan . $namafoto)) {
-                    echo "File berhasil diunggah.";
-                } else {
-                    echo "Gagal mengunggah file.";
-                }
-            } else {
-                echo "File harus berupa gambar (jpg, jpeg, png, atau gif).";
-            }
-        } else {
-            // Jika tidak ada input gambar baru, gunakan gambar yang sudah ada sebelumnya
-            $namafoto = $data['gambar'];
-        }
-    } else {
-        // Jika tidak ada input gambar, gunakan gambar yang sudah ada sebelumnya
-        $namafoto = $data['gambar'];
-    }
-
-    // Lakukan query UPDATE
-    $query = $koneksi->query("UPDATE produk SET namaproduct='$_POST[namaproduct]', merk='$_POST[merk]', harga='$_POST[harga]', gambar='$namafoto', id_kategori='$_POST[id_kategori]', deskripsi='$_POST[deskripsi]', stok='$_POST[stok]' WHERE id_produk='$_POST[id_produk]'");
-
-    // Periksa apakah query berhasil dijalankan
-    if ($query) {
-        echo "<script>alert('Berhasil Mengubah Data!'); window.location.href='../index?halaman=dataproduk';</script>";
-    } else {
-        echo "<script>alert('Gagal mengubah data.'); window.location.href='../index?halaman=dataproduk';</script>";
-    }
+require_once __DIR__ . '/../../../config/security.php';
+oristore_require_roles(['admin', 'superadmin']);
+oristore_require_post_csrf();
+require_once __DIR__ . '/../../../config/koneksi.php';
+$id = filter_input(INPUT_POST, 'id_produk', FILTER_VALIDATE_INT);
+$nama = trim((string) ($_POST['namaproduct'] ?? ''));
+$merk = trim((string) ($_POST['merk'] ?? ''));
+$harga = filter_var($_POST['harga'] ?? null, FILTER_VALIDATE_FLOAT);
+$idKategori = filter_input(INPUT_POST, 'id_kategori', FILTER_VALIDATE_INT);
+$deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
+$stok = filter_input(INPUT_POST, 'stok', FILTER_VALIDATE_INT);
+if (!$id || $nama === '' || strlen($nama) > 80 || $merk === '' || strlen($merk) > 20 || $harga === false || $harga < 0 || !$idKategori || $idKategori < 1 || strlen($deskripsi) > 5000 || $stok === false || $stok < 0) { http_response_code(422); exit('Data produk tidak valid.'); }
+$oldStmt = mysqli_prepare($koneksi, 'SELECT gambar FROM produk WHERE id_produk=?');
+mysqli_stmt_bind_param($oldStmt, 'i', $id); mysqli_stmt_execute($oldStmt);
+$old = mysqli_fetch_assoc(mysqli_stmt_get_result($oldStmt)); mysqli_stmt_close($oldStmt);
+if (!$old) { http_response_code(404); exit('Produk tidak ditemukan.'); }
+$filename = $old['gambar'];
+$file = $_FILES['gambar'] ?? null;
+if ($file && $file['error'] !== UPLOAD_ERR_NO_FILE) {
+    if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 5 * 1024 * 1024) { http_response_code(422); exit('Gambar maksimal 5 MB.'); }
+    $mimeMap = ['image/jpeg'=>'.jpg','image/png'=>'.png','image/gif'=>'.gif'];
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    if (!isset($mimeMap[$mime]) || @getimagesize($file['tmp_name']) === false) { http_response_code(415); exit('Format gambar tidak didukung.'); }
+    $filename = bin2hex(random_bytes(16)) . $mimeMap[$mime];
+    $uploadDir = __DIR__ . '/../../../produk/';
+    if (!move_uploaded_file($file['tmp_name'], $uploadDir . $filename)) { http_response_code(500); exit('Upload gambar gagal.'); }
 }
+$stmt = mysqli_prepare($koneksi, 'UPDATE produk SET namaproduct=?, merk=?, harga=?, gambar=?, id_kategori=?, deskripsi=?, stok=? WHERE id_produk=?');
+mysqli_stmt_bind_param($stmt, 'ssdsisii', $nama, $merk, $harga, $filename, $idKategori, $deskripsi, $stok, $id);
 
+if (!mysqli_stmt_execute($stmt)) { mysqli_stmt_close($stmt); http_response_code(500); exit('Produk tidak dapat diperbarui.'); }
+mysqli_stmt_close($stmt);
+header('Location: ../index?halaman=dataproduk'); exit;

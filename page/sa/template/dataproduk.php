@@ -62,6 +62,7 @@
 
                                              <div class="col-md-4">
                                                  <form class="input-group my-5" action="" method="post">
+<?= oristore_csrf_input() ?>
                                                      <input type="text" class="form-control" placeholder="Cari produk..." name="query" aria-label="Cari data" aria-describedby="button-addon2">
                                                      <button class="btn btn-outline-warning" type="cari" name="cari" id="button-addon2"><i class="fa fa-search" aria-hidden="true"></i></button>
                                                  </form>
@@ -89,9 +90,9 @@
                                                      <?php
                                                         include "../../config/koneksi.php";
                                                         $no = 1;
-                                                        $query = isset($_POST['query']) ? $_POST['query'] : '';
+                                                        $query = mysqli_real_escape_string($koneksi, trim((string) ($_POST['query'] ?? '')));
                                                         if ($query != '') {
-                                                            $select = mysqli_query($koneksi, "SELECT * FROM produk INNER JOIN kategori ON produk.id_kategori = kategori.id_kategori WHERE namaproduct LIKE '%$query%' OR merk LIKE '%$query%' OR harga LIKE '%$query%' OR kategori LIKE '%$query%' OR deskripsi LIKE '%$query%' OR stok LIKE '%$query%' ");
+                                                            $select = mysqli_query($koneksi, "SELECT * FROM produk INNER JOIN kategori ON produk.id_kategori = kategori.id_kategori WHERE namaproduct LIKE '%$query%' OR merk LIKE '%$query%' OR harga LIKE '%$query%' OR kategori LIKE '%$query%' OR deskripsi LIKE '%$query%' OR stok LIKE '%$query%' ORDER BY id_produk DESC");
                                                         } else {
                                                             $select = mysqli_query($koneksi, "SELECT * FROM produk INNER JOIN kategori ON produk.id_kategori = kategori.id_kategori ORDER BY id_produk DESC");
                                                         }
@@ -100,23 +101,25 @@
 
                                                          <tr>
                                                              <td class="text-center"><?= $no++ ?></td>
-                                                             <td><?= $data['namaproduct']; ?></td>
-                                                             <td><img src="/oristore/produk/<?= $data['gambar']; ?>" width="100px" alt="Product Image"></td>
-                                                             <td><?= $data['merk']; ?></td>
-                                                             <td><?= $data['kategori']; ?></td>
+                                                             <td><?= oristore_escape($data['namaproduct']); ?></td>
+                                                             <td><img src="/oristore/produk/<?= oristore_escape($data['gambar']); ?>" width="100px" alt="Product Image"></td>
+                                                             <td><?= oristore_escape($data['merk']); ?></td>
+                                                             <td><?= oristore_escape($data['kategori']); ?></td>
                                                              <td>Rp<?= number_format($data['harga']) ?></td>
-                                                             <td><?= $data['deskripsi']; ?></td>
-                                                             <td><?= $data['stok']; ?></td>
+                                                             <td><?= oristore_escape($data['deskripsi']); ?></td>
+                                                             <td><?= oristore_escape($data['stok']); ?></td>
                                                              <td class="d-flex">
                                                                  <!--edit-->
-                                                                 <button class="btn btn-primary text-uppercase" type="button" data-bs-toggle="modal" data-bs-target="#ModalEditProduk<?= $data['id_produk'] ?>"><i class="fa-solid fa-pencil me-2" aria-hidden="true"></i>Edit</button>
+                                                                 <button class="btn btn-primary text-uppercase" type="button" data-bs-toggle="modal" data-bs-target="#ModalEditProduk<?= oristore_escape($data['id_produk']); ?>"><i class="fa-solid fa-pencil me-2" aria-hidden="true"></i>Edit</button>
                                                                  <!--deleted-->
-                                                                 <a href="setting/deleteproduk?id_produk=<?= $data['id_produk']; ?>" class="btn btn-danger text-uppercase" onclick="return confirm('Apakah anda yakin menghapus data ini?');"><i class="fa-solid fa-trash me-2" aria-hidden="true"></i>Hapus</a>
+<form action="setting/deleteproduk.php" method="post" style="display:inline" onsubmit="return confirm('Hapus produk ini?');">
+<?= oristore_csrf_input() ?><input type="hidden" name="id_produk" value="<?= oristore_escape($data['id_produk']); ?>"><button type="submit" class="btn btn-danger text-uppercase">Hapus</button>
+</form>
                                                              </td>
                                                          </tr>
 
                                                          <!-- Modal Edit Data Produk -->
-                                                         <div class="modal fade" id="ModalEditProduk<?= $data['id_produk'] ?>" tabindex="-1" aria-labelledby="ModalEditProduk" aria-hidden="true">
+                                                         <div class="modal fade" id="ModalEditProduk<?= oristore_escape($data['id_produk']); ?>" tabindex="-1" aria-labelledby="ModalEditProduk" aria-hidden="true">
                                                              <div class="modal-dialog modal-dialog-scrollable modal-lg">
                                                                  <div class="modal-content">
                                                                      <div class="modal-header">
@@ -124,38 +127,39 @@
                                                                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                      </div>
                                                                      <form action="setting/editdataproduk.php" method="POST" enctype="multipart/form-data">
+<?= oristore_csrf_input() ?>
                                                                          <div class="modal-body">
                                                                              <div class="my-3">
                                                                                  <div class="mb-1 d-flex">
 
-                                                                                     <input type="hidden" name="id_produk" id="id_produk" value="<?= $data['id_produk']; ?>">
+                                                                                     <input type="hidden" name="id_produk" id="id_produk" value="<?= oristore_escape($data['id_produk']); ?>">
 
                                                                                      <div class="me-2 w-50">
                                                                                          <label for="nama" class="form-label fs-5 ms-1 ">Nama Produk</label>
-                                                                                         <input type="text" name="namaproduct" id="namaproduct" value="<?= $data['namaproduct'] ?>" class="form-control border border-2" placeholder="Masukkan Nama Produk..." required autofocus>
+                                                                                         <input type="text" name="namaproduct" id="namaproduct" value="<?= oristore_escape($data['namaproduct']); ?>" class="form-control border border-2" placeholder="Masukkan Nama Produk..." required autofocus>
                                                                                      </div>
                                                                                      <div class="ms-2 w-50">
                                                                                          <label for="email" class="form-label fs-5 ms-1 ">Stok</label>
-                                                                                         <input type="text" name="stok" id="stok" value="<?= $data['stok'] ?>" class="form-control border border-2" placeholder="Masukkan Stok Anda..." required autofocus>
+                                                                                         <input type="text" name="stok" id="stok" value="<?= oristore_escape($data['stok']); ?>" class="form-control border border-2" placeholder="Masukkan Stok Anda..." required autofocus>
                                                                                      </div>
                                                                                  </div>
 
                                                                                  <div class="mb-1 d-flex">
                                                                                      <div class="me-2 w-50">
                                                                                          <label for="notelp" class="form-label fs-5 ms-1">Merk</label>
-                                                                                         <input type="text" name="merk" id="merk" value="<?= $data['merk'] ?>" class="form-control border border-2" placeholder="Masukkan Merk Anda..." required>
+                                                                                         <input type="text" name="merk" id="merk" value="<?= oristore_escape($data['merk']); ?>" class="form-control border border-2" placeholder="Masukkan Merk Anda..." required>
                                                                                      </div>
 
 
                                                                                      <div class="ms-2 w-50">
                                                                                          <label for="gender" class="form-label fs-5 ms-1">Kategori</label>
                                                                                          <select class="form-select" name="id_kategori" data-placeholder="Pilih-Kategori" aria-placeholder="Pilih-Kategori" required>
-                                                                                             <option value="<?= $data['id_kategori'] ?>" ><?= $data['kategori'] ?></option>
+                                                                                             <option value="<?= oristore_escape($data['id_kategori']); ?>" ><?= oristore_escape($data['kategori']); ?></option>
                                                                                              <?php
                                                                                                 $select3 = mysqli_query($koneksi, "SELECT * FROM kategori ");
                                                                                                 while ($data3 = mysqli_fetch_array($select3)) :
                                                                                                 ?>
-                                                                                                 <option value="<?= $data3['id_kategori'] ?>"><?= $data3['kategori'] ?></option>
+                                                                                                 <option value="<?= oristore_escape($data3['id_kategori']); ?>"><?= oristore_escape($data3['kategori']); ?></option>
                                                                                              <?php endwhile; ?>
                                                                                          </select>
                                                                                      </div>
@@ -163,14 +167,14 @@
                                                                                  <div class="mb-1">
                                                                                      <div class="me-2 w-100">
                                                                                          <label for="alamat" class="form-label fs-5 ms-1">Deskripsi</label>
-                                                                                         <textarea type="text" name="deskripsi" id="deskripsi"  class="form-control border border-2" placeholder="Masukkan Deskripsi Produk..." required><?= $data['deskripsi'] ?></textarea>
+                                                                                         <textarea type="text" name="deskripsi" id="deskripsi"  class="form-control border border-2" placeholder="Masukkan Deskripsi Produk..." required><?= oristore_escape($data['deskripsi']); ?></textarea>
                                                                                      </div>
                                                                                  </div>
 
                                                                                  <div class="mb-1 d-flex">
                                                                                      <div class="me-2 w-50">
                                                                                          <label for="username" class="form-label fs-5 ms-1">Harga</label>
-                                                                                         <input type="text" name="harga" id="harga" value="<?= $data['harga'] ?>" class="form-control border border-2" placeholder="Masukkan Harga Produk..." required>
+                                                                                         <input type="text" name="harga" id="harga" value="<?= oristore_escape($data['harga']); ?>" class="form-control border border-2" placeholder="Masukkan Harga Produk..." required>
                                                                                      </div>
                                                                                      <div class="ms-2 w-50">
                                                                                          <label for="gambar" class="form-label fs-5 ms-1">Gambar</label>
@@ -209,6 +213,7 @@
                                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                          </div>
                                          <form action="setting/tambahdataproduk.php" method="POST" enctype="multipart/form-data">
+<?= oristore_csrf_input() ?>
                                              <div class="modal-body">
                                                  <div class="my-3">
                                                      <div class="mb-1 d-flex">
@@ -235,7 +240,7 @@
                                                                     $select2 = mysqli_query($koneksi, "SELECT * FROM kategori ");
                                                                     while ($data2 = mysqli_fetch_array($select2)) :
                                                                     ?>
-                                                                     <option value="<?= $data2['id_kategori'] ?>"><?= $data2['kategori'] ?></option>
+                                                                     <option value="<?= oristore_escape($data2['id_kategori']); ?>"><?= oristore_escape($data2['kategori']); ?></option>
                                                                  <?php endwhile; ?>
                                                              </select>
                                                          </div>
@@ -282,6 +287,7 @@
                                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                          </div>
                                          <form action="setting/tambahkategori.php" method="POST">
+<?= oristore_csrf_input() ?>
                                              <div class="modal-body">
                                                  <div class="my-3">
                                                      <div class="mb-1 d-flex">
@@ -349,12 +355,14 @@
                                                                     ?>
                                                                      <tr>
                                                                          <td class="text-center"><?= $no++ ?></td>
-                                                                         <td><?= $data1['id_kategori']; ?></td>
-                                                                         <td><?= $data1['kategori']; ?></td>
+                                                                         <td><?= oristore_escape($data1['id_kategori']); ?></td>
+                                                                         <td><?= oristore_escape($data1['kategori']); ?></td>
                                                                          <td class="d-flex">
 
                                                                              <!--deleted-->
-                                                                             <a href="setting/deletekategori?id_kategori=<?= $data1['id_kategori']; ?>" class="btn btn-danger text-uppercase" onclick="return confirm('Apakah anda yakin menghapus data ini?');"><i class="fa-solid fa-trash me-2" aria-hidden="true"></i>Hapus</a>
+<form action="setting/deletekategori.php" method="post" style="display:inline" onsubmit="return confirm('Hapus kategori ini?');">
+<?= oristore_csrf_input() ?><input type="hidden" name="id_kategori" value="<?= oristore_escape($data1['id_kategori']); ?>"><button type="submit" class="btn btn-danger text-uppercase">Hapus</button>
+</form>
                                                                          </td>
                                                                      <?php endwhile; ?>
                                                                      </tr>
@@ -377,4 +385,4 @@
                                  </div>
                              </div>
 
-                            
+

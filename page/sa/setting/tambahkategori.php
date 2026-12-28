@@ -1,22 +1,13 @@
-<?php
-include "../../../config/koneksi.php";
-
-if (isset($_POST['submit'])) {
-  $idkategori = filter_input(INPUT_POST, 'id_kategori', FILTER_SANITIZE_STRING);
-  $kategori = filter_input(INPUT_POST, 'kategori', FILTER_SANITIZE_STRING);
-
-  $cek = mysqli_query($koneksi, "SELECT * FROM kategori WHERE id_kategori='$idkategori'") or die(mysqli_error($koneksi));
-
-  if (mysqli_num_rows($cek) == 0) {
-    $sql = mysqli_query($koneksi, "INSERT INTO kategori (id_kategori,kategori)
-    VALUES ('$idkategori', '$kategori') ") or die(mysqli_error($koneksi));
-
-    if ($sql) {
-      echo '<script>alert("Berhasil menambahkan data."); document.location="../index?halaman=dataproduk";</script>';
-    } else {
-      echo '<script>alert("Gagal menambahkan data."); document.location="../index?halaman=dataproduk";</script>';
-    }
-  } else {
-    echo '<script>alert("Data Sudah Ada."); document.location="../index?halaman=dataproduk";</script>';
-  }
-}
+﻿<?php
+require_once __DIR__ . '/../../../config/security.php';
+oristore_require_roles(['admin', 'superadmin']);
+oristore_require_post_csrf();
+require_once __DIR__ . '/../../../config/koneksi.php';
+$id = filter_input(INPUT_POST, 'id_kategori', FILTER_VALIDATE_INT);
+$kategori = trim((string) ($_POST['kategori'] ?? ''));
+if (!$id || $id < 1 || $kategori === '' || strlen($kategori) > 30) { http_response_code(422); exit('Kategori tidak valid.'); }
+$stmt = mysqli_prepare($koneksi, 'INSERT INTO kategori (id_kategori, kategori) VALUES (?, ?)');
+mysqli_stmt_bind_param($stmt, 'is', $id, $kategori);
+if (!mysqli_stmt_execute($stmt)) { mysqli_stmt_close($stmt); http_response_code(409); exit('Kategori tidak dapat disimpan.'); }
+mysqli_stmt_close($stmt);
+header('Location: ../index?halaman=dataproduk'); exit;

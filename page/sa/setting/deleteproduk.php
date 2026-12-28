@@ -1,12 +1,10 @@
-<?php
-
-include "../../../config/koneksi.php";
-
-        $ambil = $koneksi->query("SELECT * FROM produk WHERE id_produk='$_GET[id_produk]'");
-        $data = $ambil->fetch_assoc();
-
-        $koneksi->query("DELETE FROM produk WHERE id_produk='$_GET[id_produk]'");
-
-        if($ambil) {
-                echo "<script>alert('Berhasil Delete!'); window.location.href='../index?halaman=dataproduk';</script>";
-}
+﻿<?php
+require_once __DIR__ . '/../../../config/security.php';
+oristore_require_roles(['admin', 'superadmin']);
+oristore_require_post_csrf();
+require_once __DIR__ . '/../../../config/koneksi.php';
+$id = filter_input(INPUT_POST, 'id_produk', FILTER_VALIDATE_INT);
+if (!$id) { http_response_code(422); exit('ID produk tidak valid.'); }
+$stmt = mysqli_prepare($koneksi, 'DELETE FROM produk WHERE id_produk=?');
+mysqli_stmt_bind_param($stmt, 'i', $id); mysqli_stmt_execute($stmt); mysqli_stmt_close($stmt);
+header('Location: ../index?halaman=dataproduk'); exit;
